@@ -1,0 +1,1 @@
+// Lógica pura: recibe semilla + config -> devuelve matriz
