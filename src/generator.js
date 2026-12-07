@@ -14,6 +14,27 @@ function seEncima(a, b) {
         a.y + a.h + 1 > b.y
     );
 }
+function centro(room) {
+    return {
+        x: Math.floor(room.x + room.w / 2),
+        y: Math.floor(room.y + room.h / 2),
+    };
+}
+
+// Talla un pasillo en "L": primero horizontal, luego vertical
+function tallarPasillo(grid, a, b) {
+    const x1 = Math.min(a.x, b.x);
+    const x2 = Math.max(a.x, b.x);
+    for (let x = x1; x <= x2; x++) {
+        grid[a.y][x] = TILE.FLOOR;
+    }
+
+    const y1 = Math.min(a.y, b.y);
+    const y2 = Math.max(a.y, b.y);
+    for (let y = y1; y <= y2; y++) {
+        grid[y][b.x] = TILE.FLOOR;
+    }
+}
 
 export function generate(seed, width, height) {
     const rng = createRNG(seed);
@@ -43,6 +64,10 @@ export function generate(seed, width, height) {
                 grid[yy][xx] = TILE.FLOOR;
             }
         }
+    }
+
+    for (let i = 0; i < rooms.length - 1; i++) {
+        tallarPasillo(grid, centro(rooms[i]), centro(rooms[i + 1]));
     }
 
     return { seed, width, height, rooms, grid };
