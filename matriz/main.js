@@ -1,8 +1,15 @@
 // Conecta eventos de UI, generador y renderer
+import { generate } from "../src/generator.js";
+import { render } from "./render.js";
 
-import { createRNG, randInt } from "../src/rng.js";
+const canvas = document.getElementById("mapa");
+const seedInput = document.getElementById("seed");
+const boton = document.getElementById("gen");
 
-const rng = createRNG("victoria-01");
-for (let i = 0; i < 5; i++) {
-    console.log(randInt(rng, 1, 100));
+function actualizar() {
+    const world = generate(seedInput.value, 40, 30);
+    render(canvas, world, 16);
 }
+
+boton.addEventListener("click", actualizar);
+actualizar();
