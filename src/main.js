@@ -1,21 +1,43 @@
-import { generate } from "./generator.js";
+import { generate, TILE } from "./generator.js";
 import { render } from "./render.js";
 import { hayCamino } from "./validator.js";
 
+const TILE_SIZE = 16;
 const canvas = document.getElementById("mapa");
 const seedInput = document.getElementById("seed");
 const boton = document.getElementById("gen");
 const estado = document.getElementById("estado");
 
-function actualizar() {
-    const world = generate(seedInput.value, 40, 30);
-    render(canvas, world, 16);
+let world = null;
 
+function validar() {
     const ok = hayCamino(world, world.inicio, world.salida);
     estado.textContent = ok
         ? "Camino válido: la salida es alcanzable"
         : "Sin camino: la salida está aislada";
 }
 
-boton.addEventListener("click", actualizar);
-actualizar();
+function regenerar() {
+    world = generate(seedInput.value, 40, 30);
+    render(canvas, world, TILE_SIZE);
+    validar();
+}
+
+canvas.addEventListener("click", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.floor((e.clientX - rect.left) / TILE_SIZE);
+    const y = Math.floor((e.clientY - rect.top) / TILE_SIZE);
+
+    if (x < 0 || y < 0 || x >= world.width || y >= world.height) return;
+
+    const actual = world.grid[y][x];
+    // El inicio y la salida no se pueden borrar
+    if (actual === TILE.START || actual === TILE.EXIT) return;
+
+    world.grid[y][x] = actual === TILE.WALL ? TILE.FLOOR : TILE.WALL;
+    render(canvas, world, TILE_SIZE);
+    validar();
+});
+
+boton.addEventListener("click", regenerar);
+regenerar();
