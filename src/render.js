@@ -1,10 +1,12 @@
 // Dibuja la matriz en el <canvas>
 
-import { TILE } from "../src/generator.js";
+import { TILE } from "./generator.js";
 
 const COLORS = {
     [TILE.WALL]: "#1a1a2e",
     [TILE.FLOOR]: "#e0e0e0",
+    [TILE.START]: "#4caf50",
+    [TILE.EXIT]: "#e53935",
 };
 
 export function render(canvas, world, tileSize) {

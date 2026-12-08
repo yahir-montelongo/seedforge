@@ -3,6 +3,8 @@ import { createRNG, randInt } from "./rng.js";
 export const TILE = {
     WALL: 0,
     FLOOR: 1,
+    START: 2,
+    EXIT: 3,
 };
 
 // true si las habitaciones se tocan o no dejan al menos 1 celda de margen
@@ -70,5 +72,10 @@ export function generate(seed, width, height) {
         tallarPasillo(grid, centro(rooms[i]), centro(rooms[i + 1]));
     }
 
-    return { seed, width, height, rooms, grid };
+    const inicio = centro(rooms[0]);
+    const salida = centro(rooms[rooms.length - 1]);
+    grid[inicio.y][inicio.x] = TILE.START;
+    grid[salida.y][salida.x] = TILE.EXIT;
+
+    return { seed, width, height, rooms, grid, inicio, salida };
 }
