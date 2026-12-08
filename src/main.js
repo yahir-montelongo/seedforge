@@ -24,8 +24,18 @@ function refrescar() {
     validar();
 }
 
+function leerNumero(id, min, max) {
+    const valor = parseInt(document.getElementById(id).value, 10);
+    if (Number.isNaN(valor)) return min;
+    return Math.min(max, Math.max(min, valor));
+}
+
 function regenerar() {
-    world = generate(seedInput.value, 40, 30);
+    const ancho = leerNumero("ancho", 20, 60);
+    const alto = leerNumero("alto", 15, 40);
+    const habitaciones = leerNumero("habitaciones", 2, 20);
+
+    world = generate(seedInput.value, ancho, alto, habitaciones);
     undoStack = [];
     redoStack = [];
     refrescar();

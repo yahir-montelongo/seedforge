@@ -38,7 +38,7 @@ function tallarPasillo(grid, a, b) {
     }
 }
 
-export function generate(seed, width, height) {
+export function generate(seed, width, height, maxRooms = 8) {
     const rng = createRNG(seed);
 
     const grid = [];
@@ -51,7 +51,7 @@ export function generate(seed, width, height) {
     }
 
     const rooms = [];
-    for (let intento = 0; intento < 100 && rooms.length < 8; intento++) {
+    for (let intento = 0; intento < 300 && rooms.length < maxRooms; intento++) {
         const w = randInt(rng, 4, 8);
         const h = randInt(rng, 4, 6);
         const x = randInt(rng, 1, width - w - 1);
