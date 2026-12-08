@@ -40,4 +40,26 @@ canvas.addEventListener("click", (e) => {
 });
 
 boton.addEventListener("click", regenerar);
+
+function descargar(blob, nombre) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nombre;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+document.getElementById("exportJson").addEventListener("click", () => {
+    const json = JSON.stringify(world);
+    descargar(
+        new Blob([json], { type: "application/json" }),
+        `${world.seed}.json`
+    );
+});
+
+document.getElementById("exportPng").addEventListener("click", () => {
+    canvas.toBlob((blob) => descargar(blob, `${world.seed}.png`));
+});
+
 regenerar();
