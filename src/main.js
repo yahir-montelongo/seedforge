@@ -9,6 +9,8 @@ const boton = document.getElementById("gen");
 const estado = document.getElementById("estado");
 
 let world = null;
+let undoStack = [];
+let redoStack = [];
 
 function validar() {
     const ok = hayCamino(world, world.inicio, world.salida);
@@ -17,10 +19,32 @@ function validar() {
         : "Sin camino: la salida está aislada";
 }
 
-function regenerar() {
-    world = generate(seedInput.value, 40, 30);
+function refrescar() {
     render(canvas, world, TILE_SIZE);
     validar();
+}
+
+function regenerar() {
+    world = generate(seedInput.value, 40, 30);
+    undoStack = [];
+    redoStack = [];
+    refrescar();
+}
+
+function deshacer() {
+    const cambio = undoStack.pop();
+    if (!cambio) return;
+    world.grid[cambio.y][cambio.x] = cambio.antes;
+    redoStack.push(cambio);
+    refrescar();
+}
+
+function rehacer() {
+    const cambio = redoStack.pop();
+    if (!cambio) return;
+    world.grid[cambio.y][cambio.x] = cambio.despues;
+    undoStack.push(cambio);
+    refrescar();
 }
 
 canvas.addEventListener("click", (e) => {
@@ -30,13 +54,24 @@ canvas.addEventListener("click", (e) => {
 
     if (x < 0 || y < 0 || x >= world.width || y >= world.height) return;
 
-    const actual = world.grid[y][x];
-    // El inicio y la salida no se pueden borrar
-    if (actual === TILE.START || actual === TILE.EXIT) return;
+    const antes = world.grid[y][x];
+    if (antes === TILE.START || antes === TILE.EXIT) return;
 
-    world.grid[y][x] = actual === TILE.WALL ? TILE.FLOOR : TILE.WALL;
-    render(canvas, world, TILE_SIZE);
-    validar();
+    const despues = antes === TILE.WALL ? TILE.FLOOR : TILE.WALL;
+    world.grid[y][x] = despues;
+
+    undoStack.push({ x, y, antes, despues });
+    redoStack = []; // un cambio nuevo borra el futuro
+    refrescar();
+});
+
+document.getElementById("undo").addEventListener("click", deshacer);
+document.getElementById("redo").addEventListener("click", rehacer);
+
+document.addEventListener("keydown", (e) => {
+    if (!e.ctrlKey) return;
+    if (e.key === "z") deshacer();
+    if (e.key === "y") rehacer();
 });
 
 boton.addEventListener("click", regenerar);
