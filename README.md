@@ -6,7 +6,7 @@ Generador y editor de mazmorras roguelike en el navegador. Escribes una semilla,
 
 **Demo:** https://yahir-montelongo.github.io/seedforge/
 
-![Seed 01](image.png)
+![Seed 01](docs/Captura.png)
 
 ## Qué hace
 
@@ -19,6 +19,7 @@ Generador y editor de mazmorras roguelike en el navegador. Escribes una semilla,
 - **Deshacer y rehacer:** historial de cambios con dos pilas (`Ctrl + Z` / `Ctrl + Y`).
 - **Panel de parámetros:** ancho, alto y cantidad de habitaciones.
 - **Exportación:** descarga el mapa como JSON (semilla, tamaño, habitaciones, matriz, inicio y salida) o como PNG.
+- **Cofres:** aparecen solo dentro de habitaciones intermedias, nunca en el inicio ni en la salida.
 
 ## Cómo correrlo
 
