@@ -69,3 +69,22 @@ test("la validación detecta cuando el inicio queda encerrado", () => {
     }
     assert.strictEqual(hayCamino(world, world.inicio, world.salida), false);
 });
+test("los cofres caen dentro de habitaciones intermedias", () => {
+    for (const seed of ["a", "b", "c", "victoria-01", "xyz"]) {
+        const world = generate(seed, 40, 30, 8);
+        for (const t of world.treasures) {
+            const room = world.rooms[t.room];
+            assert.ok(t.x >= room.x && t.x < room.x + room.w);
+            assert.ok(t.y >= room.y && t.y < room.y + room.h);
+            assert.notStrictEqual(t.room, 0);
+            assert.notStrictEqual(t.room, world.rooms.length - 1);
+            assert.strictEqual(world.grid[t.y][t.x], TILE.TREASURE);
+        }
+    }
+});
+
+test("la cantidad de celdas de cofre coincide con la lista", () => {
+    const world = generate("victoria-01", 40, 30, 8);
+    const celdas = world.grid.flat().filter((c) => c === TILE.TREASURE).length;
+    assert.strictEqual(celdas, world.treasures.length);
+});

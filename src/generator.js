@@ -5,6 +5,7 @@ export const TILE = {
     FLOOR: 1,
     START: 2,
     EXIT: 3,
+    TREASURE: 4,
 };
 
 // true si las habitaciones se tocan o no dejan al menos 1 celda de margen
@@ -77,5 +78,18 @@ export function generate(seed, width, height, maxRooms = 8) {
     grid[inicio.y][inicio.x] = TILE.START;
     grid[salida.y][salida.x] = TILE.EXIT;
 
-    return { seed, width, height, rooms, grid, inicio, salida };
+    const treasures = [];
+    for (let i = 1; i < rooms.length - 1; i++) {
+        if (rng() < 0.6) {
+            const r = rooms[i];
+            const tx = randInt(rng, r.x, r.x + r.w - 1);
+            const ty = randInt(rng, r.y, r.y + r.h - 1);
+            if (grid[ty][tx] === TILE.FLOOR) {
+                grid[ty][tx] = TILE.TREASURE;
+                treasures.push({ x: tx, y: ty, room: r.id });
+            }
+        }
+    }
+
+    return { seed, width, height, rooms, grid, inicio, salida, treasures };
 }

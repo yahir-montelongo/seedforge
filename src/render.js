@@ -7,6 +7,7 @@ const COLORS = {
     [TILE.FLOOR]: "#e0e0e0",
     [TILE.START]: "#4caf50",
     [TILE.EXIT]: "#e53935",
+    [TILE.TREASURE]: "#ffc107",
 };
 
 export function render(canvas, world, tileSize) {
