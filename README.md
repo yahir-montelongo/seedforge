@@ -1,6 +1,7 @@
 ﻿# SeedForge
  
 Generador y editor de mazmorras roguelike en el navegador. Escribes una semilla, ajustas los parámetros y obtienes un mapa de habitaciones y pasillos. La misma semilla con los mismos parámetros produce **siempre exactamente el mismo mapa**, en cualquier máquina.
+
 **Demo:** (https://yahir-montelongo.github.io/seedforge/)
  
 ![Seed 01](image.png)
