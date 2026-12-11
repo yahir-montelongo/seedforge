@@ -88,3 +88,12 @@ test("la cantidad de celdas de cofre coincide con la lista", () => {
     const celdas = world.grid.flat().filter((c) => c === TILE.TREASURE).length;
     assert.strictEqual(celdas, world.treasures.length);
 });
+
+test("los cofres quedan en el centro de su habitación", () => {
+    const world = generate("victoria-01", 40, 30, 8);
+    for (const t of world.treasures) {
+        const r = world.rooms[t.room];
+        assert.strictEqual(t.x, Math.floor(r.x + r.w / 2));
+        assert.strictEqual(t.y, Math.floor(r.y + r.h / 2));
+    }
+});
