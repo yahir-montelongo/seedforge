@@ -21,6 +21,18 @@ export function generateFloor(seed, size, roomCount) {
       ocupadas.add(`${x},${y}`);
     }
   }
+  
+  const inicio = rooms[0];
+  let jefe = rooms[0];
+  let mayor = 0;
 
-  return { seed, size, rooms, inicio: rooms[0] };
+  for (const r of rooms) {
+    const distancia = Math.abs(r.x - inicio.x) + Math.abs(r.y - inicio.y);
+    if (distancia > mayor) {
+      mayor = distancia;
+      jefe = r;
+    }
+  }
+
+  return { seed, size, rooms, inicio, jefe };
 }

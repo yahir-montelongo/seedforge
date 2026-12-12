@@ -37,3 +37,17 @@ test("cada habitación toca a otra (el piso está conectado)", () => {
         assert.ok(vecina);
     }
 });
+
+test("el jefe es una habitación del piso y no es el inicio", () => {
+    const { rooms, inicio, jefe } = generateFloor("victoria-01", 7, 10);
+    assert.ok(rooms.includes(jefe));
+    assert.notStrictEqual(jefe, inicio);
+});
+
+test("ninguna habitación está más lejos del inicio que el jefe", () => {
+    const { rooms, inicio, jefe } = generateFloor("victoria-01", 7, 10);
+    const dist = (r) => Math.abs(r.x - inicio.x) + Math.abs(r.y - inicio.y);
+    for (const r of rooms) {
+        assert.ok(dist(r) <= dist(jefe));
+    }
+});
