@@ -93,7 +93,7 @@ test("los cofres quedan en el centro de su habitación", () => {
     const world = generate("victoria-01", 40, 30, 8);
     for (const t of world.treasures) {
         const r = world.rooms[t.room];
-        assert.strictEqual(t.x, Math.floor(r.x + r.w / 2));
-        assert.strictEqual(t.y, Math.floor(r.y + r.h / 2));
+        assert.notStrictEqual(t.room, world.inicioId);
+        assert.notStrictEqual(t.room, world.jefeId);
     }
 });

@@ -1,5 +1,5 @@
 import { generate, TILE } from "./generator.js";
-import { render, renderFloor} from "./render.js";
+import { render, renderFloor } from "./render.js";
 import { hayCamino } from "./validator.js";
 import { generateFloor } from "./floor.js";
 
@@ -33,16 +33,15 @@ function leerNumero(id, min, max) {
 }
 
 function regenerar() {
-    const ancho = leerNumero("ancho", 20, 60);
-    const alto = leerNumero("alto", 15, 40);
-    const habitaciones = leerNumero("habitaciones", 2, 20);
+  const tam = leerNumero("tamano", 3, 9);
+  const habitaciones = leerNumero("habitaciones", 2, 20);
 
-    world = generate(seedInput.value, ancho, alto, habitaciones);
-    undoStack = [];
-    redoStack = [];
-    const piso = generateFloor(seedInput.value, 7, 10);
-    renderFloor(canvasPiso, piso, 40);
-    refrescar();
+  world = generate(seedInput.value, tam, habitaciones);
+  renderFloor(canvasPiso, world.floor, 40);
+
+  undoStack = [];
+  redoStack = [];
+  refrescar();
 }
 
 function deshacer() {

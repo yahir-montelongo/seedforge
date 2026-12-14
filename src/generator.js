@@ -1,4 +1,5 @@
 import { createRNG, randInt } from "./rng.js";
+import { generateFloor } from "./floor.js";
 
 export const TILE = {
     WALL: 0,
@@ -8,15 +9,9 @@ export const TILE = {
     TREASURE: 4,
 };
 
-// true si las habitaciones se tocan o no dejan al menos 1 celda de margen
-function seEncima(a, b) {
-    return (
-        a.x - 1 < b.x + b.w &&
-        a.x + a.w + 1 > b.x &&
-        a.y - 1 < b.y + b.h &&
-        a.y + a.h + 1 > b.y
-    );
-}
+const ZONA_W = 11;
+const ZONA_H = 9;
+
 function centro(room) {
     return {
         x: Math.floor(room.x + room.w / 2),
@@ -31,7 +26,6 @@ function tallarPasillo(grid, a, b) {
     for (let x = x1; x <= x2; x++) {
         grid[a.y][x] = TILE.FLOOR;
     }
-
     const y1 = Math.min(a.y, b.y);
     const y2 = Math.max(a.y, b.y);
     for (let y = y1; y <= y2; y++) {
@@ -39,56 +33,73 @@ function tallarPasillo(grid, a, b) {
     }
 }
 
-export function generate(seed, width, height, maxRooms = 8) {
+export function generate(seed, size, roomCount) {
     const rng = createRNG(seed);
+    const floor = generateFloor(seed, size, roomCount);
+
+    // Recorta el mapa a las casillas que el piso realmente usa
+    const xs = floor.rooms.map((r) => r.x);
+    const ys = floor.rooms.map((r) => r.y);
+    const minX = Math.min(...xs);
+    const minY = Math.min(...ys);
+    const width = (Math.max(...xs) - minX + 1) * ZONA_W;
+    const height = (Math.max(...ys) - minY + 1) * ZONA_H;
 
     const grid = [];
     for (let y = 0; y < height; y++) {
-        const fila = [];
-        for (let x = 0; x < width; x++) {
-            fila.push(TILE.WALL);
-        }
-        grid.push(fila);
+        grid.push(new Array(width).fill(TILE.WALL));
     }
 
-    const rooms = [];
-    for (let intento = 0; intento < 300 && rooms.length < maxRooms; intento++) {
-        const w = randInt(rng, 4, 8);
-        const h = randInt(rng, 4, 6);
-        const x = randInt(rng, 1, width - w - 1);
-        const y = randInt(rng, 1, height - h - 1);
-        const room = { id: rooms.length, x, y, w, h };
+    // Una habitación de tamaño impar dentro de la zona de cada casilla del piso
+    const rooms = floor.rooms.map((fr, id) => {
+        const w = randInt(rng, 1, 3) * 2 + 1; // 3, 5 o 7
+        const h = randInt(rng, 1, 3) * 2 + 1; // 3, 5 o 7
+        const x = (fr.x - minX) * ZONA_W + randInt(rng, 1, ZONA_W - 1 - w);
+        const y = (fr.y - minY) * ZONA_H + randInt(rng, 1, ZONA_H - 1 - h);
+        return { id, x, y, w, h };
+    });
 
-        if (rooms.some((r) => seEncima(r, room))) continue;
-
-        rooms.push(room);
-        for (let yy = y; yy < y + h; yy++) {
-            for (let xx = x; xx < x + w; xx++) {
+    for (const r of rooms) {
+        for (let yy = r.y; yy < r.y + r.h; yy++) {
+            for (let xx = r.x; xx < r.x + r.w; xx++) {
                 grid[yy][xx] = TILE.FLOOR;
             }
         }
     }
 
-    for (let i = 0; i < rooms.length - 1; i++) {
-        tallarPasillo(grid, centro(rooms[i]), centro(rooms[i + 1]));
+    // Conecta cada par de habitaciones que son vecinas en el piso
+    for (let i = 0; i < floor.rooms.length; i++) {
+        for (let j = i + 1; j < floor.rooms.length; j++) {
+            const dist =
+                Math.abs(floor.rooms[i].x - floor.rooms[j].x) +
+                Math.abs(floor.rooms[i].y - floor.rooms[j].y);
+
+            if (dist === 1) {
+                tallarPasillo(grid, centro(rooms[i]), centro(rooms[j]));
+            }
+        }
     }
 
-    const inicio = centro(rooms[0]);
-    const salida = centro(rooms[rooms.length - 1]);
+    const inicioId = floor.rooms.indexOf(floor.inicio);
+    const jefeId = floor.rooms.indexOf(floor.jefe);
+    const inicio = centro(rooms[inicioId]);
+    const salida = centro(rooms[jefeId]);
     grid[inicio.y][inicio.x] = TILE.START;
     grid[salida.y][salida.x] = TILE.EXIT;
 
-const treasures = [];
-for (let i = 1; i < rooms.length - 1; i++) {
-    if (rng() < 0.6) {
-        const r = rooms[i];
-        const { x: tx, y: ty } = centro(r);
-        if (grid[ty][tx] === TILE.FLOOR) {
+    const treasures = [];
+    for (const r of rooms) {
+        if (r.id === inicioId || r.id === jefeId) continue;
+        if (rng() < 0.6) {
+            const { x: tx, y: ty } = centro(r);
             grid[ty][tx] = TILE.TREASURE;
             treasures.push({ x: tx, y: ty, room: r.id });
         }
     }
-}
 
-    return { seed, width, height, rooms, grid, inicio, salida, treasures };
+    return {
+        seed, width, height, rooms, grid,
+        inicio, salida, treasures,
+        floor, inicioId, jefeId,
+    };
 }
