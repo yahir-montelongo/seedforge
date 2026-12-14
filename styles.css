@@ -70,3 +70,9 @@ canvas {
     border: 1px solid var(--borde);
     border-radius: 8px;
 }
+canvas {
+  display: block;
+  margin: 0 auto 16px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}

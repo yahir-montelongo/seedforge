@@ -1,7 +1,9 @@
 import { generate, TILE } from "./generator.js";
-import { render } from "./render.js";
+import { render, renderFloor} from "./render.js";
 import { hayCamino } from "./validator.js";
+import { generateFloor } from "./floor.js";
 
+const canvasPiso = document.getElementById("piso");
 const TILE_SIZE = 16;
 const canvas = document.getElementById("mapa");
 const seedInput = document.getElementById("seed");
@@ -38,6 +40,8 @@ function regenerar() {
     world = generate(seedInput.value, ancho, alto, habitaciones);
     undoStack = [];
     redoStack = [];
+    const piso = generateFloor(seedInput.value, 7, 10);
+    renderFloor(canvasPiso, piso, 40);
     refrescar();
 }
 

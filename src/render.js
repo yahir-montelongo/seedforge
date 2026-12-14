@@ -22,3 +22,25 @@ export function render(canvas, world, tileSize) {
         }
     }
 }
+
+export function renderFloor(canvas, floor, cellSize) {
+    const ctx = canvas.getContext("2d");
+    canvas.width = floor.size * cellSize;
+    canvas.height = floor.size * cellSize;
+
+    ctx.fillStyle = "#1a1a2e";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (const r of floor.rooms) {
+        let color = "#e0e0e0"; // gris por defecto
+
+        if (r === floor.inicio) {
+            color = "#4caf50"; // verde
+        } else if (r === floor.jefe) {
+            color = "#e53935"; // rojo
+        }
+
+        ctx.fillStyle = color;
+        ctx.fillRect(r.x * cellSize + 2, r.y * cellSize + 2, cellSize - 4, cellSize - 4);
+    }
+}
