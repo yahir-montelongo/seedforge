@@ -9,16 +9,17 @@
 </head>
 
 <body>
-<div class="panel">
-  <input id="seed" value="victoria-01">
-  <button id="gen">Generar</button>
-  <button id="exportJson">Exportar JSON</button>
-  <button id="exportPng">Exportar PNG</button>
-  <button id="undo">Deshacer</button>
-  <button id="redo">Rehacer</button>
-  <label>Tamaño del piso <input id="tamano" type="number" value="7" min="3" max="9"></label>
-  <label>Habitaciones <input id="habitaciones" type="number" value="8" min="2" max="20"></label>
-</div>
+    <div class="panel">
+        <input id="seed" value="victoria-01">
+        <button id="gen">Generar</button>
+        <button id="exportJson">Exportar JSON</button>
+        <button id="exportPng">Exportar PNG</button>
+        <button id="undo">Deshacer</button>
+        <button id="redo">Rehacer</button>
+        <button id="copiar">Copiar enlace</button>
+        <label>Tamaño del piso <input id="tamano" type="number" value="7" min="3" max="9"></label>
+        <label>Habitaciones <input id="habitaciones" type="number" value="8" min="2" max="20"></label>
+    </div>
 
     <p id="estado"></p>
     <canvas id="mapa" width="800" height="600"></canvas>

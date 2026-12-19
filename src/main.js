@@ -2,6 +2,7 @@ import { generate, TILE } from "./generator.js";
 import { render, renderFloor } from "./render.js";
 import { hayCamino } from "./validator.js";
 import { generateFloor } from "./floor.js";
+import { construirQuery, leerParametros } from "./url.js";
 
 const canvasPiso = document.getElementById("piso");
 const TILE_SIZE = 16;
@@ -9,6 +10,13 @@ const canvas = document.getElementById("mapa");
 const seedInput = document.getElementById("seed");
 const boton = document.getElementById("gen");
 const estado = document.getElementById("estado");
+const botonCopiar = document.getElementById("copiar");
+
+botonCopiar.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(location.href);
+    botonCopiar.textContent = "¡Copiado!";
+    setTimeout(() => (botonCopiar.textContent = "Copiar enlace"), 1500);
+});
 
 let world = null;
 let undoStack = [];
@@ -33,15 +41,19 @@ function leerNumero(id, min, max) {
 }
 
 function regenerar() {
-  const tam = leerNumero("tamano", 3, 9);
-  const habitaciones = leerNumero("habitaciones", 2, 20);
+    const tam = leerNumero("tamano", 3, 9);
+    const habitaciones = leerNumero("habitaciones", 2, 20);
+    history.replaceState(null, "", construirQuery(seedInput.value, tam, habitaciones));
+    world = generate(seedInput.value, tam, habitaciones);
+    renderFloor(canvasPiso, world.floor, 40);
 
-  world = generate(seedInput.value, tam, habitaciones);
-  renderFloor(canvasPiso, world.floor, 40);
-
-  undoStack = [];
-  redoStack = [];
-  refrescar();
+    undoStack = [];
+    redoStack = [];
+    const inicial = leerParametros(location.search);
+    seedInput.value = inicial.seed;
+    document.getElementById("tamano").value = inicial.size;
+    document.getElementById("habitaciones").value = inicial.rooms;
+    refrescar();
 }
 
 function deshacer() {
